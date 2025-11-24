@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key});
@@ -13,13 +11,25 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   double counter = 0;
   XFile? image;
-  final storage = FirebaseStorage.instance;
+  List<String> monkeFacts = [];
 
-  void _getCounter() async {
-    final count =
-    await FirebaseFirestore.instance.collection('data').doc('stats').get();
+  void _getCounter() {
+    // In a real app, you'd fetch this data from a database or API.
     setState(() {
-      counter = count.get('count');
+      counter = 10; // Sample data
+    });
+  }
+
+  void _getMonkeStats() {
+    // In a real app, you'd fetch this data from a database or API.
+    setState(() {
+      monkeFacts = [
+        "Monkeys are primates, just like humans!",
+        "There are over 260 different species of monkeys.",
+        "Monkeys can be found in the wild on every continent except Australia and Antarctica.",
+        "A group of monkeys is called a troop.",
+        "Monkeys are highly intelligent animals."
+      ];
     });
   }
 
@@ -38,26 +48,32 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    _getCounter();
+    _getMonkeStats();
+  }
+
+  @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
-    _getCounter();
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: theme.colorScheme.primary,
-        title: Text(
-          'Monke',
-        ),
+        title: Text('Monke'),
+        backgroundColor: theme.colorScheme.primaryContainer,
       ),
-      body: Center(
-        child: Column(
-          children: [
-            SizedBox(
-              height: 60,
-            ),
-            BigCard(theme: theme, counter: counter),
-          ],
-        ),
+      body: ListView(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: BigCard(theme: theme, counter: counter),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: MonkeStats(theme: theme, facts: monkeFacts),
+          ),
+        ],
       ),
       floatingActionButton: Padding(
           padding: const EdgeInsets.fromLTRB(30, 0, 0, 0),
@@ -90,10 +106,10 @@ class _MyHomePageState extends State<MyHomePage> {
 
 class BigCard extends StatelessWidget {
   const BigCard({
-    Key? key,
+    super.key,
     required this.theme,
     required this.counter,
-  }) : super(key: key);
+  });
 
   final ThemeData theme;
   final double counter;
@@ -101,19 +117,72 @@ class BigCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: theme.colorScheme.primary,
-      child: SizedBox(
-        width: 250,
-        child: Padding(
-          padding: EdgeInsets.all(40),
-          child: Text(
-            '$counter',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium!.copyWith(
-              color: theme.colorScheme.onPrimary,
-              fontSize: 30,
+      elevation: 4.0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15.0),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          children: [
+            Text(
+              'Monke Counter',
+              style: theme.textTheme.headlineSmall,
             ),
-          ),
+            SizedBox(height: 10),
+            Text(
+              '$counter',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.displayMedium!.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class MonkeStats extends StatelessWidget {
+  const MonkeStats({
+    super.key,
+    required this.theme,
+    required this.facts,
+  });
+
+  final ThemeData theme;
+  final List<String> facts;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 4.0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15.0),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Monke Facts',
+              style: theme.textTheme.headlineSmall,
+            ),
+            SizedBox(height: 10),
+            ...facts.map((fact) => Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: Row(
+                children: [
+                  Icon(Icons.check_circle_outline, color: theme.colorScheme.secondary),
+                  SizedBox(width: 10),
+                  Expanded(child: Text(fact)),
+                ],
+              ),
+            )),
+          ],
         ),
       ),
     );

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 class BillDetails extends StatefulWidget {
-  const BillDetails({Key? key}) : super(key: key);
+  const BillDetails({super.key});
 
   @override
   State<BillDetails> createState() => _BillDetailsState();
@@ -15,42 +14,68 @@ class _BillDetailsState extends State<BillDetails> {
         <String, String>{}) as Map;
     final id = arguments['id'];
 
+    // Sample data
+    final bills = {
+      'bill_1': {
+        'vendor_name': 'Supermarket',
+        'total': 150.75,
+        'items': [
+          {'item': 'Apples', 'price': 2.50, 'quantity': 5},
+          {'item': 'Milk', 'price': 3.00, 'quantity': 2},
+          {'item': 'Bread', 'price': 2.25, 'quantity': 1},
+        ]
+      },
+      'bill_2': {
+        'vendor_name': 'Power Company',
+        'total': 75.00,
+        'items': [
+          {'item': 'Electricity', 'price': 75.00, 'quantity': 1},
+        ]
+      },
+      'bill_3': {
+        'vendor_name': 'Landlord',
+        'total': 1200.00,
+        'items': [
+          {'item': 'Rent', 'price': 1200.00, 'quantity': 1},
+        ]
+      }
+    };
+
+    final bill = bills[id];
+
     return Scaffold(
       appBar: AppBar(
         title: Text("Bill Details"),
       ),
-      body: StreamBuilder<DocumentSnapshot>(
-        stream: FirebaseFirestore.instance.collection("bills").doc(id).snapshots(),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return Center(
-              child: CircularProgressIndicator(),
-            );
-          }
-
-          final bill = snapshot.data;
-          return Container(
-            child: Column(
-              children: [
-                Text("Vendor Name: ${(bill?['vendor_name'] != null) ? bill!['vendor_name'] : 'Not available'}"),
-                Text("Total: ${bill?['total']}"),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: bill?['items'].length,
-                    itemBuilder: (context, index) {
-                      final item = bill?['items'][index];
-                      return ListTile(
-                        title: Text("${item['item']}"),
-                        subtitle: Text("Price: ${item['price']} | Quantity: ${item['quantity']}"),
-                      );
-                    },
+      body: bill == null
+          ? Center(
+              child: Text("Bill not found!"),
+            )
+          : Container(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text("Vendor Name: ${bill['vendor_name'] ?? 'Not available'}", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  SizedBox(height: 10),
+                  Text("Total: \$${bill['total']}", style: TextStyle(fontSize: 18)),
+                  SizedBox(height: 20),
+                  Text("Items:", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: (bill['items'] as List).length,
+                      itemBuilder: (context, index) {
+                        final item = (bill['items'] as List)[index];
+                        return ListTile(
+                          title: Text("${item['item']}"),
+                          subtitle: Text("Price: \$${item['price']} | Quantity: ${item['quantity']}"),
+                        );
+                      },
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          );
-        },
-      ),
     );
   }
 }
